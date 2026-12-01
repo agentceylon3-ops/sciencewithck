@@ -3895,6 +3895,96 @@ html {
 
 
 
+  /*malvedi funtion*/
+  .ha-fw-container {
+  position: relative;
+  overflow: hidden;
+  background-color: #0b0b0e;
+  border-radius: 16px;
+  padding: 36px 20px;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+/* Fireworks Background Layer */
+.ha-fw-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Inside elements sit cleanly above the fireworks background */
+.ha-fw-content {
+  position: relative;
+  z-index: 1;
+  color: #ffffff;
+}
+
+/* Individual Spark / Malvedi Particle */
+.ha-fw-spark {
+  position: absolute;
+  width: var(--ha-size, 6px);
+  height: var(--ha-size, 6px);
+  border-radius: 50%;
+  background: var(--ha-color, #fbbf24);
+  box-shadow: 0 0 8px var(--ha-color, #fbbf24), 0 0 16px rgba(249, 115, 22, 0.55);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  animation: haSparkBurst var(--ha-duration, 1.8s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--ha-delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Trail tail effect on sparks */
+.ha-fw-spark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 180%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ha-color, #fbbf24), transparent);
+  transform: translate(-10%, -50%) rotate(var(--ha-angle, 0deg));
+  opacity: 0.75;
+  border-radius: 999px;
+}
+
+@keyframes haSparkBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(
+      calc(-50% + var(--ha-tx, 40px) * 0.35),
+      calc(-50% + var(--ha-ty, -40px) * 0.35)
+    ) scale(1.15);
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(
+      calc(-50% + var(--ha-tx, 60px)),
+      calc(-50% + var(--ha-ty, -60px) + 22px)
+    ) scale(0.25);
+  }
+}
+
+@media (max-width: 480px) {
+  .ha-fw-container {
+    padding: 24px 14px;
+    border-radius: 12px;
+  }
+}
+
+
+
+
   </style>
 </head>
 <body>
@@ -3937,15 +4027,13 @@ html {
 
   </section>
 
-  <!-- ඔබට හිම වැටීමට අවශ්‍ය ප්‍රධාන div එක (උදා: Hero Section එක) -->
-<div class="ha-snow-container" style="min-height: 400px; background: #0f172a; color: white; padding: 40px; padding: 0;margin: 0;" >
-    
-    <!-- හිම වැටෙන ස්ථරය (මෙය අනිවාර්යයෙන්ම div එක ඇතුළත තිබිය යුතුය) -->
-    <div class="ha-snow-layer"></div>
+<!-- අලුත් අවුරුදු මල්වෙඩි (Fireworks) BG Animation Wrapper -->
+<div class="ha-fw-container" id="haFireworksBox">
+  <!-- මල්වෙඩි sparks වැටෙන background layer එක -->
+  <div class="ha-fw-bg-layer" id="haFireworksBg" aria-hidden="true"></div>
 
-    
-
-
+  <!-- මේ div එක ඇතුළේ තියෙන හැම code/element එකක්ම මල්වෙඩි BG එක උඩින් පේනවා -->
+  
 
 
 
@@ -4217,18 +4305,23 @@ html {
 <section class="ha-pay-section">
     <div class="ha-pay-wrapper">
 
-        <!-- නත්තල් තොප්පිය (Santa Hat) - Section එකේ ඉහළින් -->
+        <!-- ගුරුවරයාට / Science විෂයට ගැළපෙන Atom Icon - Section එකේ ඉහළින් -->
         <div class="ha-santa-hat scroll-anim fade-up" aria-hidden="true">
             <svg viewBox="0 0 140 105" width="92" height="70" xmlns="http://www.w3.org/2000/svg">
-                <!-- Red Cap Body -->
-                <path d="M24 72 C28 32, 62 12, 98 22 C116 27, 126 44, 124 62 L112 62 C112 48, 104 36, 90 32 C66 25, 42 40, 38 72 Z" fill="#dc2626"/>
-                <path d="M36 72 C40 40, 65 25, 90 32 L114 72 Z" fill="#ef4444"/>
-                <!-- Gold/Orange Festive Trim Accent -->
-                <rect x="20" y="68" width="100" height="22" rx="11" fill="#ffffff"/>
-                <rect x="22" y="86" width="96" height="4" rx="2" fill="#f97316"/>
-                <!-- Pom-pom -->
-                <circle cx="122" cy="58" r="11" fill="#ffffff"/>
-                <circle cx="122" cy="58" r="11" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.6"/>
+                <!-- Outer Orbit Rings -->
+                <ellipse cx="70" cy="52.5" rx="44" ry="16" fill="none" stroke="#fbbf24" stroke-width="2.4" opacity="0.85"/>
+                <ellipse cx="70" cy="52.5" rx="44" ry="16" fill="none" stroke="#f97316" stroke-width="2.2" transform="rotate(60 70 52.5)" opacity="0.9"/>
+                <ellipse cx="70" cy="52.5" rx="44" ry="16" fill="none" stroke="#ffffff" stroke-width="1.8" transform="rotate(-60 70 52.5)" opacity="0.7"/>
+
+                <!-- Electron Dots -->
+                <circle cx="114" cy="52.5" r="4" fill="#f97316"/>
+                <circle cx="48" cy="15" r="3.5" fill="#fbbf24"/>
+                <circle cx="92" cy="90" r="3.5" fill="#ffffff"/>
+
+                <!-- Nucleus / Center Glow -->
+                <circle cx="70" cy="52.5" r="9" fill="#f97316" opacity="0.35"/>
+                <circle cx="70" cy="52.5" r="6" fill="#fbbf24"/>
+                <circle cx="68" cy="50.5" r="2" fill="#ffffff"/>
             </svg>
         </div>
 
@@ -4250,7 +4343,8 @@ html {
                     </div>
                     <div class="scroll-anim fade-up">
                         <h3 class="ha-bank-name">Bank of Ceylon (BOC)</h3>
-                        <span class="ha-bank-tag">ලංකා බැංකුව</span>
+                        <span class="ha-bank-tag">ලංකා බැංකුව</span> <br>
+                        <span class="ha-bank-tag">වාරියපොල ශාඛාව</span>
                     </div>
                 </div>
 
@@ -4278,7 +4372,8 @@ html {
                     </div>
                     <div class="scroll-anim fade-up">
                         <h3 class="ha-bank-name">People's Bank</h3>
-                        <span class="ha-bank-tag">මහජන බැංකුව</span>
+                        <span class="ha-bank-tag">මහජන බැංකුව</span> <br>
+                        <span class="ha-bank-tag">කුරුණෑගල ශාඛාව</span>
                     </div>
                 </div>
 
@@ -4306,7 +4401,8 @@ html {
                     </div>
                     <div class="scroll-anim fade-up">
                         <h3 class="ha-bank-name">Commercial Bank</h3>
-                        <span class="ha-bank-tag">Commercial බැංකුව</span>
+                        <span class="ha-bank-tag">Commercial බැංකුව</span> <br>
+                        <span class="ha-bank-tag">කුරුණෑගල ශාඛාව</span>
                     </div>
                 </div>
 
@@ -4334,7 +4430,8 @@ html {
                     </div>
                     <div class="scroll-anim fade-up">
                         <h3 class="ha-bank-name">Sampath Bank</h3>
-                        <span class="ha-bank-tag">සම්පත් බැංකුව</span>
+                        <span class="ha-bank-tag">සම්පත් බැංකුව</span><br>
+                        <span class="ha-bank-tag">කුරුණෑගල සුපර් ශාඛාව</span>
                     </div>
                 </div>
 
@@ -4415,8 +4512,8 @@ html {
                 <i class="fa-solid fa-truck-fast"></i>
             </div>
             <div class="ha-notice-text scroll-anim fade-up">
-                <strong>මුදල් ගෙවීමෙන් පසු ඔබේ නිබන්දන නිවසටම එවනු ලැබේ</strong>
-                <span>සෑම පන්තියකටම Recording ලැබේ.</span>
+                <strong>සෑම පන්තියකටම Recording ලැබේ.</strong>
+                <span></span>
             </div>
         </div>
 
@@ -4440,15 +4537,15 @@ html {
         <div class="sc-comments-container" id="sc-slider">
             <!-- ඔයාට ඕන තරම් Photos මෙතනට දාන්න -->
             <div class="sc-comment-card">
-                <img src="r1.jpg" alt="Student Comment">
+                <img src="r5.jpg" alt="Student Comment">
             </div>
 
             <div class="sc-comment-card">
-                <img src="r2.jpg" alt="Student Comment">
+                <img src="r9.jpg" alt="Student Comment">
             </div> 
 
             <div class="sc-comment-card">
-                <img src="r3.jpg" alt="Student Comment">
+                <img src="r1.jpg" alt="Student Comment">
             </div>
 
             <div class="sc-comment-card">
@@ -4456,7 +4553,7 @@ html {
             </div>
 
             <div class="sc-comment-card">
-                <img src="r5.jpg" alt="Student Comment">
+                <img src="r3.jpg" alt="Student Comment">
             </div>
 
             <div class="sc-comment-card">
@@ -4472,7 +4569,7 @@ html {
             </div>
 
             <div class="sc-comment-card">
-                <img src="r9.jpg" alt="Student Comment"> 
+                <img src="r2.jpg" alt="Student Comment"> 
             </div>
             <div class="sc-comment-card"> 
                 <img src="r10.jpg" alt="Student Comment">
@@ -4637,6 +4734,10 @@ html {
       <a href="https://youtube.com/@epapereonline" target="_blank" class="social-icon youtube" title="YouTube">
         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
       </a>
+
+      <a href="https://facebook.com/share/1FhsaazN8E/" target="_blank" class="social-icon facebook" title="Facebook">
+  <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+</a>
       
       <!-- TikTok Icon -->
       <a href="https://www.tiktok.com/@science.with.cksir" target="_blank" class="social-icon tiktok" title="TikTok">
@@ -4974,41 +5075,54 @@ if (scSlider) {
 
 
 
-//hia vatena
-document.addEventListener("DOMContentLoaded", function () {
-    const snowLayers = document.querySelectorAll('.ha-snow-layer');
+//mal vedi vatena
+(function haInitMalvediBg() {
+  const bgLayer = document.getElementById('haFireworksBg');
+  if (!bgLayer) return;
 
-    snowLayers.forEach(layer => {
-        const containerHeight = layer.parentElement.offsetHeight || 500;
-        const flakeCount = 45; // හිම පියලි ප්‍රමාණය (අවශ්‍ය නම් වැඩි/අඩු කරන්න)
+  const colors = ['#fbbf24', '#f97316', '#ffffff', '#fde047', '#fb923c'];
+  const burstCenters = [
+    { x: 20, y: 28 },
+    { x: 50, y: 22 },
+    { x: 80, y: 30 },
+    { x: 32, y: 72 },
+    { x: 72, y: 68 }
+  ];
 
-        for (let i = 0; i < flakeCount; i++) {
-            const flake = document.createElement('div');
-            flake.classList.add('ha-snowflake');
+  const sparksPerBurst = 14;
+  bgLayer.innerHTML = '';
 
-            // අහඹු ප්‍රමාණය (2px සිට 6px දක්වා)
-            const size = Math.random() * 4 + 2;
-            flake.style.width = `${size}px`;
-            flake.style.height = `${size}px`;
+  burstCenters.forEach((center, bIndex) => {
+    for (let i = 0; i < sparksPerBurst; i++) {
+      const spark = document.createElement('span');
+      spark.className = 'ha-fw-spark';
 
-            // අහඹු ස්ථානය (වමේ සිට දකුණට 0% - 100%)
-            flake.style.left = `${Math.random() * 100}%`;
+      const angleDeg = (360 / sparksPerBurst) * i + (Math.random() * 14 - 7);
+      const angleRad = (angleDeg * Math.PI) / 180;
+      const distance = 45 + Math.random() * 55;
 
-            // අහඹු පාරදෘශ්‍යතාව (Opacity)
-            flake.style.opacity = (Math.random() * 0.6 + 0.3).toFixed(2);
+      const tx = Math.cos(angleRad) * distance;
+      const ty = Math.sin(angleRad) * distance;
+      const size = (4 + Math.random() * 4.5).toFixed(1) + 'px';
+      const duration = (1.5 + Math.random() * 0.9).toFixed(2) + 's';
+      const delay = (bIndex * 0.45 + Math.random() * 0.35).toFixed(2) + 's';
+      const color = colors[(i + bIndex) % colors.length];
 
-            // div එකේ උස අනුව හිම වැටෙන වේගය සකස් කිරීම
-            const baseDuration = (containerHeight / 100) * 1.5;
-            const duration = Math.random() * 3 + Math.max(baseDuration, 4);
-            flake.style.animationDuration = `${duration}s`;
+      spark.style.left = center.x + '%';
+      spark.style.top = center.y + '%';
+      spark.style.setProperty('--ha-tx', tx.toFixed(1) + 'px');
+      spark.style.setProperty('--ha-ty', ty.toFixed(1) + 'px');
+      spark.style.setProperty('--ha-size', size);
+      spark.style.setProperty('--ha-duration', duration);
+      spark.style.setProperty('--ha-delay', delay);
+      spark.style.setProperty('--ha-angle', angleDeg.toFixed(1) + 'deg');
+      spark.style.setProperty('--ha-color', color);
 
-            // එකවර නොවැටී වෙනස් වේලාවන්හිදී වැටීමට
-            flake.style.animationDelay = `-${Math.random() * duration}s`;
+      bgLayer.appendChild(spark);
+    }
+  });
+})();
 
-            layer.appendChild(flake);
-        }
-    });
-});
 
 
 //payment section
